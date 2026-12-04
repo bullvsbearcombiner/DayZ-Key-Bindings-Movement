@@ -1,254 +1,137 @@
-# DayZ Advanced Combat & Movement Automation
+# DayZ Movement & Combat Control Macro
 
-## Overview
+An AutoHotkey v2 script designed to improve movement and combat control in **DayZ**, featuring forced sprint automation, persistent leaning controls, manual directional switching, and automatic input management.
 
-This AutoHotkey v2 script provides an advanced automation system for **DayZ**, combining movement control, sprint management, combat stance automation, mouse aiming compensation, and smooth mouse movement.
-
-The script is designed to improve input consistency and simplify repetitive keyboard actions while playing DayZ.
-
-All hotkeys and automation routines are restricted to the DayZ game window to prevent unintended interactions with other applications.
+The script combines movement automation with combat-oriented controls while providing multiple safety mechanisms to prevent stuck keys and unintended inputs.
 
 ## Features
 
 ### 1. Automatic Sprint System
-- Maintains forward movement (`W`) while sprint automation is enabled.
+- Maintains forward movement (`W`) while sprint mode is enabled.
 - Automatically holds `Left Shift` to maintain sprinting.
-- Uses a timer-based loop to continuously enforce movement inputs.
-- Allows sprint automation to be paused without interrupting forward movement.
-- Automatically stops when the reset or stop commands are triggered.
+- Uses a continuous timer to reinforce key states.
+- Allows sprinting to be paused independently without stopping forward movement.
+- Automatically stops sprinting when the `S` key is pressed.
 
-### 2. Combat Stance Automation
-The script provides automated left and right combat leaning.
+### 2. Combat Mode – Directional Leaning
 
-| Key | Action |
-|---|---|
-| `A` | Automatically activates left leaning (`Q`). |
-| `D` | Automatically activates right leaning (`E`). |
-| `Q` | Manually activates or toggles left leaning. |
-| `E` | Manually activates or toggles right leaning. |
-| `Shift` | Cancels fixed manual combat mode. |
+The combat mode provides persistent directional leaning using the `Q` and `E` keys.
 
-The system automatically releases the opposite leaning key before activating a new direction, preventing conflicting inputs.
+**Automatic Combat Mode:**
+- Press the Right Mouse Button (`RButton`) to unlock combat mode.
+- Once unlocked, pressing `A` activates left leaning (`Q`).
+- Pressing `D` activates right leaning (`E`).
+- The script automatically releases the opposite leaning key before activating the new direction.
+- Repeated Right Mouse Button clicks do not unnecessarily reactivate the unlock sequence.
 
-### 3. Mouse Aim Compensation
+**Manual Combat Mode:**
+- Press `Q` to activate left leaning.
+- Press `E` to activate right leaning.
+- Pressing the currently active direction again releases the key and returns to the centered position.
+- Switching between `Q` and `E` automatically releases the previous direction.
+- Manual mode overrides automatic `A` and `D` directional controls until combat mode is reset.
 
-The script includes configurable mouse compensation when changing combat leaning direction.
+### 3. Combat Mode Activation and Timeout
+- Combat mode is initially locked.
+- Right Mouse Button unlocks automatic combat controls.
+- `F1` manually toggles combat mode on or off.
+- Combat mode automatically resets after **5 minutes of inactivity timeout**.
+- When the timeout expires, both leaning keys are released.
+- Manual directional activation also refreshes the timeout.
 
-It supports independent horizontal and vertical adjustments for both sides.
+### 4. Global Reset System
 
-**Horizontal compensation:**
-- Left leaning (`Q`): Moves the mouse to the right.
-- Right leaning (`E`): Moves the mouse to the left.
+Several keys provide an immediate reset of the macro's internal states:
 
-**Vertical compensation:**
-- Positive values move the mouse downward.
-- Negative values move the mouse upward.
+- `ESC` – Resets all movement and combat controls.
+- `Left Windows` – Resets all controls.
+- `Right Windows` – Resets all controls.
+- `Numpad Minus` – Disables the macro and resets all states.
+- `Minus (-)` – Disables the macro and resets all states.
 
-Mouse compensation is only triggered when the combat direction actually changes, preventing repeated corrections while maintaining the same stance.
+The reset system releases all controlled keys and disables active timers.
 
-### 4. Smooth Mouse Movement
+### 5. Safety and Input Protection
 
-Mouse movements are divided into multiple smaller steps to create smoother transitions.
+The script includes several mechanisms designed to prevent unintended keyboard inputs:
 
-The movement system uses:
-- Configurable movement steps.
-- Adjustable delay between steps.
-- Accumulated floating-point calculations.
-- Rounded mouse movement increments to preserve the requested total displacement.
+- **Game Window Restriction:** All hotkeys operate only while `DayZ_x64.exe` is the active window.
+- **Automatic Key Release:** All controlled keys are released when the script exits or reloads.
+- **Pause Protection:** Pressing `Pause` resets the macro and pauses script execution.
+- **Emergency Suspension:** `Ctrl + Alt + S` resets all states and suspends the script.
+- **State Reset:** Prevents conflicting movement and combat states.
+- **Timer Management:** Stops active timers whenever the corresponding functionality is disabled.
 
-This helps avoid sudden mouse movements caused by applying the entire correction at once.
-
-### 5. Inventory Integration (TAB)
-
-The script includes special handling for the DayZ inventory interface.
-
-When `TAB` is pressed:
-1. Releases Left Shift.
-2. Saves the current combat leaning direction.
-3. Releases both `Q` and `E` to prevent the character from remaining locked in a leaning position.
-
-When `TAB` is released:
-1. Waits briefly for interface synchronization.
-2. Restores the previously active leaning direction.
-3. Clears the temporary direction state.
-
-The mouse compensation is not triggered again during restoration.
-
-### 6. Automatic Combat Mode Timeout
-
-The combat mode includes a five-minute inactivity timeout.
-
-After 300,000 milliseconds:
-- Combat mode is disabled.
-- Manual fixed mode is reset.
-- Both leaning keys are released.
-- Internal combat direction variables are cleared.
-
-### 7. Global Reset and Safety System
-
-The script includes several mechanisms to prevent stuck keys.
-
-The reset system releases:
-- Left Shift
-- Right Shift
-- W
-- Q
-- E
-- A
-- D
-
-It also clears internal states and stops active timers.
-
-A global exit handler ensures that keys are released when the script is closed, reloaded, or terminated.
-
-## Key Bindings
+## Controls
 
 | Key | Function |
 |---|---|
-| `Numpad +` / `+` | Enables sprint automation. |
-| `Numpad -` / `-` | Resets and disables all automation. |
-| `S` | Stops sprint automation. |
-| `W` | Prevents the original input from interfering with the sprint automation system. |
-| `A` | Activates automatic left combat leaning. |
-| `D` | Activates automatic right combat leaning. |
-| `Q` | Activates or toggles manual left leaning. |
-| `E` | Activates or toggles manual right leaning. |
-| `Left Shift` / `Right Shift` | Cancels fixed manual combat mode. |
-| `TAB` | Temporarily releases and restores the previous leaning direction. |
-| `ESC` | Resets all automation states. |
-| `Left Windows` / `Right Windows` | Resets all automation states. |
-| `Pause` | Resets the script and toggles its paused state. |
-| `Ctrl + Alt + S` | Resets the script and toggles suspension. |
-
-## Configuration
-
-The main configuration variables are located at the beginning of the script.
-
-### Mouse Compensation
-
-```autohotkey
-global intensidadeCorrecaoEsquerda := 23
-global intensidadeCorrecaoDireita  := 23
-
-global intensidadeCorrecaoAlturaEsquerda := +7
-global intensidadeCorrecaoAlturaDireita  := -7
-```
-
-| Variable | Description |
-|---|---|
-| `intensidadeCorrecaoEsquerda` | Horizontal compensation for left leaning. |
-| `intensidadeCorrecaoDireita` | Horizontal compensation for right leaning. |
-| `intensidadeCorrecaoAlturaEsquerda` | Vertical compensation for left leaning. |
-| `intensidadeCorrecaoAlturaDireita` | Vertical compensation for right leaning. |
-
-### Mouse Smoothing
-
-```autohotkey
-global passosSuavizacao := 5
-global atrasoPassos := 5
-```
-
-| Variable | Description |
-|---|---|
-| `passosSuavizacao` | Number of micro-steps used for mouse movement. |
-| `atrasoPassos` | Delay between each movement step, in milliseconds. |
-
-Increasing the number of steps produces smaller movement increments and generally smoother transitions.
-
-### Combat Timeout
-
-```autohotkey
-SetTimer(DesativarModoCombatePorInatividade, -300000)
-```
-
-The default timeout is five minutes (300,000 milliseconds).
-
-## Internal Architecture
-
-The script is organized into independent functions responsible for different automation tasks.
-
-| Function | Responsibility |
-|---|---|
-| `MoverMouseSuave()` | Performs smooth mouse movement and aim compensation. |
-| `SoltarTodasAsTeclas()` | Releases all controlled keys. |
-| `AtivarModoCombate()` | Activates and manages combat leaning. |
-| `DesativarModoCombatePorInatividade()` | Disables combat mode after inactivity. |
-| `ManterCorridaForçada()` | Maintains continuous forward movement and sprint inputs. |
-| `ResetarEstadoCompleto()` | Resets all automation variables and timers. |
-| `PararCorrida()` | Stops sprint automation. |
-
-## Technical Requirements
-
-- **Operating System:** Windows
-- **Automation Language:** AutoHotkey v2.0
-- **Target Game:** DayZ
-- **Game Executable:** `DayZ_x64.exe`
+| `Numpad +` | Enable macro and activate automatic sprint |
+| `+` | Enable macro and activate automatic sprint |
+| `Numpad -` | Disable macro and reset everything |
+| `-` | Disable macro and reset everything |
+| `W` | Forward movement (maintained during sprint mode) |
+| `S` | Stop automatic sprint |
+| `Left Shift` | Sprint pause/control |
+| `RButton` | Unlock automatic combat mode |
+| `A` | Activate left lean (`Q`) |
+| `D` | Activate right lean (`E`) |
+| `Q` | Manually activate/toggle left lean |
+| `E` | Manually activate/toggle right lean |
+| `F1` | Toggle combat mode |
+| `Tab` | Reset combat mode and release leaning keys |
+| `Left Shift / Right Shift` | Reset combat mode and release leaning keys |
+| `ESC` | Complete macro reset |
+| `Left / Right Windows` | Complete macro reset |
+| `Pause` | Reset and pause script |
+| `Ctrl + Alt + S` | Reset and suspend script |
 
 ## Installation
 
-1. Install [AutoHotkey v2.0](https://www.autohotkey.com/).
+1. Install [AutoHotkey v2](https://www.autohotkey.com/).
 2. Download or clone this repository.
-3. Locate the `.ahk` script.
-4. Double-click the script to execute it.
-5. Launch DayZ and ensure the game window is active.
+3. Save the script with the `.ahk` extension.
+4. Run the script using AutoHotkey v2.
+5. Open DayZ and make sure its window is active.
+6. Press `Numpad +` or `+` to enable the macro.
 
-## Compatibility and Execution
+## Important Notes and Potential Issues
 
-The script uses `#HotIf WinActive("ahk_exe DayZ_x64.exe")` to restrict its hotkeys to DayZ.
+**Persistent Leaning Behavior:**
 
-Automation routines also verify that DayZ is active before maintaining sprint inputs.
+The macro uses simulated key inputs to maintain directional leaning. This can interfere with certain in-game interactions, especially building and construction activities.
 
-## Important Notes
+For example, persistent leaning animations may prevent some construction interactions from working correctly.
 
-- This project is developed specifically for AutoHotkey v2.0.
-- The mouse compensation values may require individual adjustment depending on in-game sensitivity and configuration.
-- The script relies on simulated keyboard and mouse inputs.
-- Some game environments or anti-cheat configurations may restrict automated inputs.
-- Use responsibly and check the game's rules regarding automation.
+If this happens:
+- Cancel the current leaning animation.
+- Return to the centered position using `Q` or `E`.
+- Alternatively, disable the macro temporarily.
 
-## License
+**Vehicle Driving:**
 
-Specify your preferred license before distributing this project publicly.
+Be careful when driving vehicles.
 
----
+The `Q` and `E` keys may affect vehicle steering, drifting, or directional control. Since the macro can maintain these inputs, this behavior may interfere with normal vehicle handling.
 
-**Project:** DayZ Advanced Combat & Movement Automation  
-**Language:** AutoHotkey v2.0  
-**Platform:** Windows  
-**Purpose:** Movement automation, combat leaning control, and mouse aim compensation.
+Before entering or driving a vehicle, make sure directional leaning is disabled and the character is returned to the neutral position.
 
-Adicione esta seção à documentação do GitHub, em inglês, preferencialmente depois de Important Notes:
+Other unexpected interactions may also occur depending on the game situation. Always pay attention to the active macro state.
 
-## ⚠️ Important Gameplay Warnings and Limitations
+## Technical Information
 
-This macro may interfere with certain in-game activities due to its automatic and persistent leaning animation.
+- **Language:** AutoHotkey v2
+- **Game:** DayZ
+- **Target Process:** `DayZ_x64.exe`
+- **Input Method:** Simulated keyboard events
+- **Execution Model:** Event-driven hotkeys and timer-based input reinforcement
+- **Combat Timeout:** 300 seconds
+- **Sprint Reinforcement Interval:** 50 milliseconds
 
-### Building and Construction
+## Disclaimer
 
-While the combat leaning mode is active, the character may maintain a continuous leaning animation. This can interfere with construction interactions, potentially canceling or preventing certain building actions.
+This script is an independent keyboard automation project created to customize movement and combat controls in DayZ.
 
-**Recommended solution:**
+It is not affiliated with, endorsed by, or officially supported by Bohemia Interactive.
 
-- Cancel the active leaning animation before starting construction.
-- Alternatively, temporarily disable the macro during building activities.
-
-### Vehicle Driving
-
-Be careful when entering or driving vehicles.
-
-The `Q` and `E` keys are also used for vehicle controls. Since the macro automates these keys for combat leaning, it may interfere with vehicle steering and negatively affect driving control.
-
-**Recommended solution:**
-
-- Disable the macro before driving whenever necessary.
-- Make sure the combat leaning animation is canceled before operating a vehicle.
-
-### Other Possible Interferences
-
-Depending on the activity, game animations, and interaction requirements, other unexpected behaviors or input conflicts may occur.
-
-Always pay attention to the current game situation and disable the macro or cancel the active leaning animation whenever an activity requires normal character interactions.
-
-**General Recommendation:** Keep the macro disabled during activities that require precise interactions, especially construction and vehicle operation. Reactivate it when returning to normal combat and movement.
-
-Clarify how to cancel the animationMention possible input conflicts explicitly
+Use responsibly and be aware that simulated keyboard inputs may interact differently with certain game mechanics.
